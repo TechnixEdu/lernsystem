@@ -23,6 +23,7 @@
     {k: 'lehren-endmasse-v1', n: 'Lehren und Endmaße', i: '🧱', gb: 'fertigung'},
     {k: 'welle-nabe-v1', n: 'Welle-Nabe-Verbindungen', i: '⚙️', gb: 'konstruktion'},
     {k: 'grundstromkreis', n: 'Stromkreis', i: '🔋', gb: 'elektro'},
+    {k: 'grundstromkreis-v2', n: 'Stromkreis', i: '🔋', gb: 'elektro'},
     {k: 'ohm', n: 'Ohmsches Gesetz', i: '📈', gb: 'elektro'},
     {k: 'reihenschaltung', n: 'Reihenschaltung', i: '🔌', gb: 'elektro'},
     {k: 'parallelschaltung', n: 'Parallelschaltung', i: '🔀', gb: 'elektro'},
@@ -109,13 +110,15 @@
       ohneH: tr.filter(function (a) { return !(st.h[a] > 0); }).length, erst: tr.filter(function (a) { return !(st.f[a] > 0); }).length, stolper: stolper.slice(0, 3)};
   }
   function kontext() {
-    var c = {bz: obj('ls-bz', {}), gel: 0, stufen: [0, 0, 0, 0, 0], gebFertig: 0, gebMit: 0}, gb = {}, g;
+    var c = {bz: obj('ls-bz', {}), gel: 0, stufen: [0, 0, 0, 0, 0], gebFertig: 0, gebMit: 0}, gb = {}, g, bl = {}, q;
     REG.forEach(function (r) {
       var s = stufe4(r), p = profil(r), t;
       c.gel += p.d;
       for (t = 1; t <= s; t++) c.stufen[t]++;
-      gb[r.gb] = gb[r.gb] || {n: 0, ok: 0}; gb[r.gb].n++; if (s >= 3) gb[r.gb].ok++;
+      /* abgelöste Kennungen (gleicher Name im Gebiet, z. B. sicherheit und sicherheit-v2) zählen als ein Blatt, die beste Stufe gilt */
+      q = r.gb + '|' + r.n; bl[q] = {g: r.gb, s: Math.max(s, bl[q] ? bl[q].s : 0)};
     });
+    for (q in bl) { g = bl[q].g; gb[g] = gb[g] || {n: 0, ok: 0}; gb[g].n++; if (bl[q].s >= 3) gb[g].ok++; }
     for (g in gb) { if (gb[g].ok >= 1) c.gebMit++; if (gb[g].ok === gb[g].n && GEBIETE[g] && GEBIETE[g].fertig) c.gebFertig++; }
     return c;
   }

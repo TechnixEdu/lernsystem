@@ -203,7 +203,7 @@ details summary{font:500 1.0625rem/1.3 var(--sans);list-style-position:inside}
   var form=el('div','card'); app.appendChild(form);
   var fields=[], fails=0;
 
-  function parse(s){s=(s||'').toString().trim().replace(',','.'); if(s==='') return NaN; return Number(s)}
+  function parse(s){s=(s||'').toString().replace(/\s/g,'').replace(',','.'); if(s==='') return NaN; return Number(s)}
   d.felder.forEach(function(f){
     var row=el('div','row'); row.appendChild(el('div','lab',f.l));
     var inw=el('div','in'), inp, sel, inp2;
@@ -255,8 +255,8 @@ details summary{font:500 1.0625rem/1.3 var(--sans);list-style-position:inside}
       var got=n*f._eh[+x.sel.value][1], exp=f.v, tol=f.tol||0.012;
       if(Math.abs(got-exp)<=Math.abs(exp)*tol) return {ok:true};
       var r=got/exp;
-      if(Math.abs(r/1000-1)<0.02||Math.abs(r*1000-1)<0.02) return {ok:false,spez:true,text:'Fast: Der Zahlenwert passt, aber die Einheit nicht. Prüfe Milli (m) oder Kilo (k).'};
       var fl=f.falsch||[]; for(var i=0;i<fl.length;i++){ var base=fl[i][0]; if(Math.abs(got-base)<=Math.abs(base)*0.012||Math.abs(n-base)<=Math.abs(base)*0.012) return {ok:false,spez:true,text:fl[i][1]} }
+      if(Math.abs(r/1000-1)<0.02||Math.abs(r*1000-1)<0.02) return {ok:false,spez:true,text:'Fast: Der Zahlenwert passt, aber die Einheit nicht. Prüfe Milli (m) oder Kilo (k).'};
       return {ok:false,text:'Noch nicht ganz. Rechne die Aufgabe noch einmal Schritt für Schritt.'};
     }
     if(f.t==='ratio'){
